@@ -3,18 +3,206 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Task Tracker</title>
+    <style>
+        /* إعدادات الخلفية العامة والتصميم الداكن المتدرج */
+        body {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f1c12 0%, #1a0f2e 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+        }
+
+        /* الحاوية الرئيسية للتطبيق */
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        /* منطقة إدخال البيانات */
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 6px;
+            background-color: #e8edf7;
+            color: #000000;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        /* الأزرار باللون الأخضر الفاتح نفس اللي في الصورة */
+        .btn-add {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            background-color: #a3f7b5;
+            color: #0f2b17;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-add:hover {
+            background-color: #8ce29f;
+        }
+
+        /* قائمة المهام */
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: fit-content;
+            max-width: 100%;
+        }
+
+        /* تخصيص خانة الاختيار (Checkbox) */
+        .task-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .task-text {
+            font-size: 1.1rem;
+            font-weight: bold;
+            word-break: break-all;
+        }
+
+        /* ستايل النص فاش كتسالي المهمة */
+        .completed .task-text {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .btn-delete {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 6px;
+            background-color: #a3f7b5;
+            color: #0f2b17;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-delete:hover {
+            background-color: #ff8a8a;
+            color: #4a0000;
+        }
+    </style>
 </head>
 <body>
-   
+
     <div class="container">
         <h1>Task Tracker</h1>
-        <div class="box">
-            <input type="text" placeholder="Start writing and press enter to create task" name="text" id="text">
-            <button type="button" id="btn">Add</button>
+        
+        <div class="input-section">
+            <input type="text" id="taskInput" placeholder="Enter a task...">
+            <button class="btn-add" id="addBtn">Add</button>
         </div>
+
+        <ul class="task-list" id="taskList">
+            <!-- هنا غيتزادوا المهام بالـ JavaScript -->
+        </ul>
     </div>
-    <script src="index.js"></script>
+
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const addBtn = document.getElementById('addBtn');
+        const taskList = document.getElementById('taskList');
+
+        // دالة لإضافة مهمة جديدة
+        function addTask() {
+            const taskContent = taskInput.value.trim();
+            
+            if (taskContent === "") {
+                alert("Please write something first!");
+                return;
+            }
+
+            // إنشاء عناصر المهمة
+            const li = document.createElement('li');
+            li.className = 'task-item';
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            
+            // إضافة حدث عند الضغط على الـ Checkbox (خيار اكتمال المهمة)
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    li.classList.add('completed');
+                } else {
+                    li.classList.remove('completed');
+                }
+            });
+
+            const span = document.createElement('span');
+            span.className = 'task-text';
+            span.textContent = taskContent;
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'btn-delete';
+            deleteBtn.textContent = 'Delete';
+            
+            // إضافة حدث حذف المهمة
+            deleteBtn.addEventListener('click', function() {
+                li.remove();
+            });
+
+            // تركيب العناصر داخل الـ li
+            li.appendChild(checkbox);
+            li.appendChild(span);
+            li.appendChild(deleteBtn);
+
+            // إضافة المهمة للقائمة الرئيسية
+            taskList.appendChild(li);
+
+            // تفريغ حقل الإدخال
+            taskInput.value = "";
+            taskInput.focus();
+        }
+
+        // تشغيل الدالة عند الضغط على زر Add
+        addBtn.addEventListener('click', addTask);
+
+        // تشغيل الدالة عند الضغط على Enter في لوحة المفاتيح
+        taskInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+    </script>
 </body>
 </html>
